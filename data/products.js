@@ -78,7 +78,8 @@ export const ALL_PRODUCTS = [
     name: 'Running Shoes',
     description: 'Professional running shoes with cushioned sole for maximum comfort',
     price: '89.99',
-    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop',
+    // Bug 3: 错误的图片URL - 使用不存在的图片路径
+    image: 'https://images.unsplash.com/invalid-image-url-that-will-fail.jpg?w=400&h=400&fit=crop',
     category: { id: 1, name: 'Gear', description: 'Outdoor gear and equipment' },
     stock: 8,
     rating: 4.6,
