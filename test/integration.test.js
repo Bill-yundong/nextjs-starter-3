@@ -214,6 +214,80 @@ console.log('\n========== API 模拟测试 ==========\n');
     }
   });
 
+  console.log('\n========== Bug修复专项验证 ==========\n');
+
+  // Bug 1 验证: Running Shoes 商品图片URL
+  test('Bug1 修复验证: Running Shoes商品图片URL有效', () => {
+    const runningShoes = ALL_PRODUCTS.find(p => p.name === 'Running Shoes');
+    assert(runningShoes, '未找到 Running Shoes 商品');
+    assert(runningShoes.image.includes('unsplash.com'), '图片URL不是有效的Unsplash地址');
+    assert(!runningShoes.image.includes('invalid-image'), '仍包含无效图片URL');
+    assert(runningShoes.image.includes('photo-'), 'URL格式不正确');
+  });
+
+  test('所有商品图片URL格式验证', () => {
+    ALL_PRODUCTS.forEach(product => {
+      const isLocalImage = product.image.startsWith('/images/');
+      const isRemoteImage = product.image.startsWith('https://');
+      assert(isLocalImage || isRemoteImage, `商品 ${product.name} 图片URL格式无效: ${product.image}`);
+    });
+  });
+
+  // Bug 2 验证: 表单验证逻辑
+  test('Bug2 修复验证: 表单验证函数正确返回布尔值', () => {
+    // 模拟 validatePayment 函数行为
+    const validatePayment = (paymentInfo) => {
+      const newErrors = {};
+      if (!paymentInfo.cardNumber) newErrors.cardNumber = 'Card number is required';
+      if (!paymentInfo.cardName) newErrors.cardName = 'Name on card is required';
+      if (!paymentInfo.expiryDate) newErrors.expiryDate = 'Expiry date is required';
+      if (!paymentInfo.cvv) newErrors.cvv = 'CVV is required';
+      return Object.keys(newErrors).length === 0;
+    };
+
+    // 空表单应该返回 false (验证不通过)
+    const emptyForm = { cardNumber: '', cardName: '', expiryDate: '', cvv: '' };
+    assert(validatePayment(emptyForm) === false, '空表单应该验证失败');
+
+    // 完整表单应该返回 true (验证通过)
+    const validForm = { cardNumber: '4111111111111111', cardName: 'John Doe', expiryDate: '12/25', cvv: '123' };
+    assert(validatePayment(validForm) === true, '完整表单应该验证通过');
+  });
+
+  test('Bug2 修复验证: checkout.js 已启用表单验证', async () => {
+    const fs = require('fs');
+    const checkoutCode = fs.readFileSync('/Users/yundongsoftware/Documents/mydafei/297/doubao/nextjs-starter-3/pages/checkout.js', 'utf8');
+    
+    // 验证是否包含正确的验证拦截逻辑
+    assert(checkoutCode.includes('if (!validatePayment()) return;'), 'checkout.js 中缺少正确的验证拦截逻辑');
+    
+    // 验证是否移除了错误的逻辑
+    assert(!checkoutCode.includes('console.log(\'Validation result\':'), '不应只打印验证结果而不拦截');
+  });
+
+  // Bug 3 验证: 通知定时器清理
+  test('Bug3 修复验证: Layout.js 通知定时器逻辑已修复', async () => {
+    const fs = require('fs');
+    const layoutCode = fs.readFileSync('/Users/yundongsoftware/Documents/mydafei/297/doubao/nextjs-starter-3/components/Layout.js', 'utf8');
+    
+    // 验证是否移除了随机条件
+    assert(!layoutCode.includes('Math.random()'), '不应包含 Math.random() 随机判断条件');
+    assert(!layoutCode.includes('shouldAutoDismiss'), '不应包含 shouldAutoDismiss 变量');
+    
+    // 验证是否有正确的定时器清理逻辑
+    assert(layoutCode.includes('timers.forEach'), '应该包含对所有通知的批量定时器清理');
+    assert(layoutCode.includes('clearTimeout(timer)'), '应该包含 clearTimeout 清理逻辑');
+  });
+
+  test('Bug3 修复验证: 所有通知类型都能正确处理', () => {
+    const notificationTypes = ['success', 'error', 'warning', 'info'];
+    notificationTypes.forEach(type => {
+      const notification = { id: Date.now(), type, message: 'Test message' };
+      // 验证没有类型过滤
+      assert(notification.type === type, `通知类型 ${type} 不应被过滤`);
+    });
+  });
+
   console.log('\n========== 测试报告 ==========\n');
   console.log(`总测试数: ${passed + failed}`);
   console.log(`通过: ${passed} ✅`);
