@@ -23,28 +23,18 @@ export default function Layout({ children }) {
     dispatch({ type: 'REMOVE_NOTIFICATION', payload: id });
   };
 
-  // Bug 5: 通知偶尔不消失 - 条件判断错误导致定时器不启动
   useEffect(() => {
     if (state.notifications.length === 0) return;
 
-    const notification = state.notifications[0];
-    
-    // Bug: 随机条件导致有时不启动定时器
-    // 模拟某种业务逻辑判断错误
-    const shouldAutoDismiss = notification.type === 'success' && Math.random() > 0.3;
-    
-    if (!shouldAutoDismiss) {
-      // Bug: 30%的概率不启动自动消失定时器
-      console.log('Notification will not auto-dismiss');
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      dispatch({ type: 'REMOVE_NOTIFICATION', payload: notification.id });
-    }, 3000);
+    const timers = state.notifications.map((notification) => {
+      const timer = setTimeout(() => {
+        dispatch({ type: 'REMOVE_NOTIFICATION', payload: notification.id });
+      }, 3000);
+      return { id: notification.id, timer };
+    });
 
     return () => {
-      clearTimeout(timer);
+      timers.forEach(({ timer }) => clearTimeout(timer));
     };
   }, [state.notifications, dispatch]);
 
