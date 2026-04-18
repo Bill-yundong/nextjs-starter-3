@@ -76,11 +76,7 @@ export default function Checkout() {
 
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
-    // Bug 4: 表单验证被注释掉，导致无效数据也能提交
-    // if (!validatePayment()) return;
-    // Bug: 使用错误的验证逻辑，总是返回true
-    const isValid = validatePayment();
-    console.log('Validation result:', isValid); // 只打印不阻止提交
+    if (!validatePayment()) return;
 
     setIsProcessing(true);
 
